@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Quantum Resonance Magnetic Analyzer QRMA 999 (VID 0x5608 / PID 0x0808) -->
+    <usb-device vendor-id="22024" product-id="2056" />
+</resources>

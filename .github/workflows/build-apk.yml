@@ -1,0 +1,126 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies & build web app
+        run: |
+          npm install
+          npm run build
+
+      - name: Add & sync Capacitor Android project
+        run: |
+          npm install --no-save @capacitor/core @capacitor/cli @capacitor/android
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Copy app icons & USB OTG device filter
+        run: |
+          if [ -d "resources/android" ]; then
+            cp -rf resources/android/mipmap-* android/app/src/main/res/
+          fi
+          mkdir -p android/app/src/main/res/xml
+          cp -f resources/android/xml/device_filter.xml android/app/src/main/res/xml/device_filter.xml
+
+      - name: Configure AndroidManifest & app name
+        run: |
+          python3 - << 'PY'
+          from pathlib import Path
+          import re
+
+          # Set display name
+          strings_path = Path("android/app/src/main/res/values/strings.xml")
+          if strings_path.exists():
+              s = strings_path.read_text(encoding="utf-8")
+              s = re.sub(r'(<string name="app_name">).*?(</string>)', r'\1QRMA 999\2', s)
+              s = re.sub(r'(<string name="title_activity_main">).*?(</string>)', r'\1QRMA 999\2', s)
+              strings_path.write_text(s, encoding="utf-8")
+
+          # Add USB host feature, Bluetooth permissions, landscape orientation, and USB device filter
+          manifest_path = Path("android/app/src/main/AndroidManifest.xml")
+          m = manifest_path.read_text(encoding="utf-8")
+
+          if "android.hardware.usb.host" not in m:
+              m = m.replace(
+                  "<application",
+                  '    <uses-feature android:name="android.hardware.usb.host" android:required="false" />\n'
+                  '    <uses-permission android:name="android.permission.BLUETOOTH" />\n'
+                  '    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />\n\n'
+                  '    <application',
+                  1
+              )
+
+          if "android:screenOrientation" not in m:
+              m = m.replace(
+                  'android:launchMode="singleTask"',
+                  'android:launchMode="singleTask"\n            android:screenOrientation="sensorLandscape"',
+                  1
+              )
+
+          if "USB_DEVICE_ATTACHED" not in m:
+              usb_intent = (
+                  '            <intent-filter>\n'
+                  '                <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />\n'
+                  '            </intent-filter>\n'
+                  '            <meta-data\n'
+                  '                android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"\n'
+                  '                android:resource="@xml/device_filter" />\n'
+                  '        </activity>'
+              )
+              m = m.replace("        </activity>", usb_intent, 1)
+
+          manifest_path.write_text(m, encoding="utf-8")
+          PY
+
+      - name: Build Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Rename APK output
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk QRMA-999-debug.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: QRMA-999-APK
+          path: QRMA-999-debug.apk
+          retention-days: 30
+
+      - name: Publish APK on GitHub Release (tags v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: QRMA-999-debug.apk

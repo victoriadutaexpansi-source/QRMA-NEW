@@ -1,0 +1,152 @@
+@import "tailwindcss";
+
+@keyframes qLogoIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.68) translateY(10px);
+    filter: brightness(0.6) blur(4px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.04) translateY(0);
+    filter: brightness(1.08) blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: brightness(1) blur(0);
+  }
+}
+
+@keyframes qLogoFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes qPulseRing {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.88);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+}
+
+@keyframes qSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes qSpinRev {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes qSheen {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.65;
+  }
+  80% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateX(220%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes qTitleIn {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+    letter-spacing: 0.28em;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    letter-spacing: 0.16em;
+  }
+}
+
+@keyframes qBarFill {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes qLineDraw {
+  0% {
+    stroke-dashoffset: 320;
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.75;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.35;
+  }
+}
+
+.q-logo-wrap {
+  animation:
+    qLogoIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    qLogoFloat 2.8s ease-in-out 0.95s infinite;
+}
+
+.q-pulse-1 {
+  animation: qPulseRing 1.9s cubic-bezier(0.16, 1, 0.3, 1) 0.35s infinite;
+}
+
+.q-pulse-2 {
+  animation: qPulseRing 1.9s cubic-bezier(0.16, 1, 0.3, 1) 1.05s infinite;
+}
+
+.q-orbit-a {
+  animation: qSpinSlow 9s linear infinite;
+}
+
+.q-orbit-b {
+  animation: qSpinRev 13s linear infinite;
+}
+
+.q-sheen {
+  animation: qSheen 1.25s ease-in-out 0.95s 1 forwards;
+}
+
+.q-title {
+  opacity: 0;
+  animation: qTitleIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.55s forwards;
+}
+
+.q-bar {
+  transform-origin: left center;
+  animation: qBarFill 2.8s cubic-bezier(0.22, 0.61, 0.36, 1) 0.2s forwards;
+}
+
+.q-ecg {
+  stroke-dasharray: 320;
+  stroke-dashoffset: 320;
+  animation: qLineDraw 2.2s ease-out 0.3s forwards;
+}

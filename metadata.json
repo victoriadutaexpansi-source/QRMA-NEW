@@ -1,0 +1,6 @@
+{
+  "name": "KardioScan",
+  "description": "Layar pemeriksaan kesehatan bergaya quantum analyzer dengan pemantauan gelombang EKG, SpO2, pemindaian organ, hasil pemeriksaan, dan riwayat pasien.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
